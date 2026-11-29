@@ -3,7 +3,7 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-11-28 14:33
+# Date     : 2026-11-30 00:07
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -15,7 +15,7 @@ source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 保存脚本变量
 DY_ARGS=( "$0" "$@" )
-DY_VERSION="${DY_ARGS[0]##*/}-V20.2"
+DY_VERSION="${DY_ARGS[0]##*/}-V20.3"
 #=========================安装脚本=========================
 SFI_INSTALL ${DY_ARGS[1]} ${DY_ARGS[0]} $DY_VERSION
 # 变量配置
@@ -78,6 +78,8 @@ DY_GET_INF(){
                 DY_GEN_CMD="hexo g --silent"
                 DY_SERVE_CMD="hexo s --silent"
                 DY_SERVE_WEB="http://localhost:4000/"
+                DY_MOD_TIME=$(date "+%Y-%m-%d %H:%M:%S")
+                DY_MOD_MATTER="updated:"
                 ;;
             hugo)
                 DY_SOC="$DY_PATH/content"
@@ -87,6 +89,8 @@ DY_GET_INF(){
                 DY_GEN_CMD="hugo"
                 DY_SERVE_CMD="hugo server -D"
                 DY_SERVE_WEB="http://localhost:1313/"
+                DY_MOD_TIME=$(date "+%Y-%m-%dT%H:%M:%S%:z")
+                DY_MOD_MATTER="lastmod:"
                 ;;
             *)
                 echo "${DY_GENERATOR} 目前只支持 hugo 或 hexo, 请在 $DY_CFG 中修改！"
@@ -108,6 +112,9 @@ DY_GET_INF(){
 }
 # 获取私人信息, 立刻获取各种变量
 DY_GET_INF
+# 定义更新修改日期程序
+echo $DY_MOD_TIME
+exit
 #=========================下载博客=========================
 DY_CLONE_X(){
     if [ ! -e "$2" ]; then
@@ -350,6 +357,7 @@ DY_SERVE_SWITCH(){
         fi
     fi
 }
+#
 #=========================预先配置=========================
 # 处理本地模式和远程模式
 if [[ $DY_MODEL = "local" ]]; then
@@ -441,8 +449,10 @@ case ${1:-} in
         ;;
     "-L"|"-l"|"--list")
         NEO_LIST "${DY_FILES[*]}" 1
-        $DY_EDIT "$DY_ART/$EDFILE"
-        DY_PUSH  "$DY_ART/$EDFILE"
+        DY_DEF="$DY_ART/$EDFILE"
+        sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER $DY_MOD_TIME /" "$DY_DEF"
+        $DY_EDIT "$DY_DEF"
+        DY_PUSH  "$DY_DEF"
         ;;
     "-R"|"-r")
         NEO_LIST "${DY_FILES[*]}" 1
@@ -464,6 +474,7 @@ case ${1:-} in
         if [[ "${DY_FILES[*]}" =~ "${1:-}.md" ]]; then
             echo -n "文章《${1:-}》已经存在，编辑 y/n : "; read QueRen
             if [ $QueRen == "Y" -o $QueRen == "y" ]; then
+                sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER: $DY_MOD_TIME /" "$DY_DEF"
                 $DY_EDIT "$DY_DEF"
                 DY_PUSH  "$DY_DEF"
             else
