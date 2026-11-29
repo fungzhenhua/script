@@ -471,7 +471,7 @@ case ${1:-} in
         if [[ "${DY_FILES[*]}" =~ "${1:-}.md" ]]; then
             echo -n "文章《${1:-}》已经存在，编辑 y/n : "; read QueRen
             if [ $QueRen == "Y" -o $QueRen == "y" ]; then
-                sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER: $DY_MOD_TIME /" "$DY_DEF"
+                sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER $DY_MOD_TIME /" "$DY_DEF"
                 $DY_EDIT "$DY_DEF"
                 DY_PUSH  "$DY_DEF"
             else
