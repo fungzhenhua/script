@@ -1,4 +1,4 @@
-#! /bin/sh
+#! /bin/bash
 #
 # Program  : archsync.sh
 # Author   : fengzhenhua
@@ -101,7 +101,7 @@ case ${1:-} in
                         ASY_SOURCE="${ASY_SOURCES[0]}"
                         ;;
                     *)
-                        NEO_LIST "${ASY_SOURCES[*]}" 1
+                        NEO_LIST "${ASY_SOURCES[@]}" 1
                         ASY_SOURCE="$EDFILE"
                         ;;
                 esac
