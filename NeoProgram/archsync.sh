@@ -3,23 +3,9 @@
 # Program  : archsync.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-11-04 23:04
+# Date     : 2026-12-15 23:42
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
-# History  :
-#           V1.0 2026-10-30 01:05 初步完成ArchLinux系统下pacman的离线升级, 相互校检需要增强
-#           V1.1 2026-10-30 01:12 增加版本显示
-#           V1.2 2026-10-30 15:30 增加机器码校检，并以机器码+标记方式命名缓存仓库
-#           V1.3 2026-10-30 15:53 增加多源选择机制
-#           V1.4 2026-10-30 19:58 增加源备份机制
-#           V1.5 2026-10-30 20:07 修复若干bug
-#           V1.6 2026-10-30 20:37 增加升级前是否更新过的检测
-#           V1.7 2026-10-30 20:43 增强cp健壮性
-#           V1.8 2026-10-30 20:50 增加脚本安装程序
-#           V1.9 2026-11-04 21:02 去掉对sig文件的检测
-#           V2.0 2026-11-04 22:26 去掉NEO_LIST 展开源目录时的bug, @ 改为 *
-#           V2.1 2026-11-04 23:04 去掉了恢复时的路径探测bug
-#           V2.2 2026-12-15 18:37 将直接复制改成整体打包，避免磁盘格式导致的不兼容符号影响
 #
 # 调入私有函数库
 source ~/.Share_Fun/Share_Fun_Menu.sh
@@ -27,7 +13,7 @@ source ~/.Share_Fun/Share_Fun_KeySudo.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 脚本版本号
-ASY_VERSION="V2.2"
+ASY_VERSION="V2.4"
 # 保存脚本变量
 ASY_ARGS=( "$0" "$@" )
 DY_VERSION="${ASY_ARGS[0]##*/}-$ASY_VERSION"
@@ -105,13 +91,17 @@ case ${1:-} in
                     *)
                         NEO_LIST "${ASY_SOURCES[@]}" 1
                         ASY_SOURCE="$EDFILE"
+                        echo ""
                         ;;
                 esac
-                printf "\n检测到升级缓存盘 ${USB_ARR[$i]}, 是否选择 Y/N "; read YES_NO  # 列出目录供用户选择
+                printf "检测到升级缓存盘 ${USB_ARR[$i]}, 是否选择 Y/N "; read YES_NO  # 列出目录供用户选择
                 if [[ "$YES_NO" =~ ^[yY]$ ]]; then
-                    ASY_PACMAN_BAK="${EDFILE%/*}/$ASY_MACHINE_ID"
-                    if [ ! -e  "$ASY_PACMAN_BAK" ]; then                                # 只在第一次执行时备份此目录
-                        mkdir -p "$ASY_PACMAN_BAK"
+                    printf "是否备份本机缓存 Y/N "; read YES_BAK                      # 列出目录供用户选择
+                    if [[ "$YES_BAK" =~ ^[yY]$ ]]; then
+                        ASY_PACMAN_BAK="${ASY_SOURCE%/*}/$ASY_MACHINE_ID"
+                        if [ ! -e  "$ASY_PACMAN_BAK" ]; then                          # 只在第一次执行时备份此目录
+                            mkdir -p "$ASY_PACMAN_BAK"
+                        fi
                         SYN_KEY_GET
                         echo $SYN_KEY_X |sudo tar -cf  "${ASY_PACMAN_BAK}/${ASY_MACHINE_ID}_pkg_bak.tar" -C "${ASY_PACMAN_PKG}" .
                         echo $SYN_KEY_X |sudo tar -cf  "${ASY_PACMAN_BAK}/${ASY_MACHINE_ID}_sync_bak.tar" -C "${ASY_PACMAN_SYNC}" .
@@ -119,10 +109,14 @@ case ${1:-} in
                         echo "本地Pacman缓存备份完毕!"
                     fi
                     SYN_KEY_GET
-                    echo $SYN_KEY_X |sudo tar -xf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_pkg.tar" -C "${ASY_PACMAN_PKG}"
-                    echo $SYN_KEY_X |sudo tar -xf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_sync.tar" -C "${ASY_PACMAN_SYNC}"
-                    echo $SYN_KEY_X |sudo pacman -Su
+                    for f in ${ASY_SOURCE}/*_pkg.tar; do
+                        echo $SYN_KEY_X |sudo tar -xf  "$f" -C "${ASY_PACMAN_PKG}"
+                    done
+                    for s in ${ASY_SOURCE}/*_sync.tar; do
+                        echo $SYN_KEY_X |sudo tar -xf  "$s" -C "${ASY_PACMAN_SYNC}"
+                    done
                     unset SYN_KEY_X
+                    echo "更新缓存完毕，请手动运行更新命令： sudo pacman -Syu"
                     break
                 else
                     echo "未执行任何操作，安全退出!"
