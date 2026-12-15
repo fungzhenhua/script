@@ -19,6 +19,7 @@
 #           V1.9 2026-11-04 21:02 去掉对sig文件的检测
 #           V2.0 2026-11-04 22:26 去掉NEO_LIST 展开源目录时的bug, @ 改为 *
 #           V2.1 2026-11-04 23:04 去掉了恢复时的路径探测bug
+#           V2.2 2026-12-15 18:37 将直接复制改成整体打包，避免磁盘格式导致的不兼容符号影响
 #
 # 调入私有函数库
 source ~/.Share_Fun/Share_Fun_Menu.sh
@@ -26,7 +27,7 @@ source ~/.Share_Fun/Share_Fun_KeySudo.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 脚本版本号
-ASY_VERSION="V2.1"
+ASY_VERSION="V2.2"
 # 保存脚本变量
 ASY_ARGS=( "$0" "$@" )
 DY_VERSION="${ASY_ARGS[0]##*/}-$ASY_VERSION"
@@ -73,10 +74,11 @@ case ${1:-} in
         fi
         mkdir -p "$ASY_SOURCE"
         # 检测本机是否达到最新状态
-        echo "复制Pacman缓存到$ASY_SOURCE"
+        echo "" # 先换行
+        echo "打包备份Pacman缓存到$ASY_SOURCE"
         SYN_KEY_GET
-        echo $SYN_KEY_X |sudo cp "$ASY_PACMAN_PKG"/*.pkg.tar.zst "$ASY_SOURCE"/
-        echo $SYN_KEY_X |sudo cp "$ASY_PACMAN_SYNC"/*.db  "$ASY_SOURCE"/
+        echo $SYN_KEY_X |sudo tar -cf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_pkg.tar" -C "${ASY_PACMAN_PKG}" .
+        echo $SYN_KEY_X |sudo tar -cf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_sync.tar" -C "${ASY_PACMAN_SYNC}" .
         unset SYN_KEY_X
         echo "本地Pacman缓存创建成功!"
         ;;
@@ -84,7 +86,7 @@ case ${1:-} in
         # 离线升级：逐盘检测是否存在缓存升级目录, 如果检测到则询问是否执行升级
         i=0
         while [[ $i -lt "${#USB_ARR[*]}" ]]; do
-            if [ -d "${USB_ARR[$i]}/$ASY_LOCAL" ]; then                             # 前者包含后者
+            if [ -d "${USB_ARR[$i]}/$ASY_LOCAL" ]; then
                 # 选择源, 使用for而不是ls因为，若使用ls, 则匹配*_SOURCE时，若没有对应量，会有一个字面意思的*_SOURCE
                 ASY_SOURCES=()
                 for s in "${USB_ARR[$i]}/$ASY_LOCAL"/*_SOURCE; do
@@ -111,14 +113,14 @@ case ${1:-} in
                     if [ ! -e  "$ASY_PACMAN_BAK" ]; then                                # 只在第一次执行时备份此目录
                         mkdir -p "$ASY_PACMAN_BAK"
                         SYN_KEY_GET
-                        echo $SYN_KEY_X |sudo cp "$ASY_PACMAN_PKG"/*.pkg.tar.zst "$ASY_PACMAN_BAK"/
-                        echo $SYN_KEY_X |sudo cp "$ASY_PACMAN_SYNC"/*.db "$ASY_PACMAN_BAK"/
+                        echo $SYN_KEY_X |sudo tar -cf  "${ASY_PACMAN_BAK}/${ASY_MACHINE_ID}_pkg_bak.tar" -C "${ASY_PACMAN_PKG}" .
+                        echo $SYN_KEY_X |sudo tar -cf  "${ASY_PACMAN_BAK}/${ASY_MACHINE_ID}_sync_bak.tar" -C "${ASY_PACMAN_SYNC}" .
                         unset SYN_KEY_X
                         echo "本地Pacman缓存备份完毕!"
                     fi
                     SYN_KEY_GET
-                    echo $SYN_KEY_X |sudo cp "$ASY_SOURCE"/*.pkg.tar.zst "$ASY_PACMAN_PKG"/
-                    echo $SYN_KEY_X |sudo cp "$ASY_SOURCE"/*.db "$ASY_PACMAN_SYNC"/
+                    echo $SYN_KEY_X |sudo tar -xf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_pkg.tar" -C "${ASY_PACMAN_PKG}"
+                    echo $SYN_KEY_X |sudo tar -xf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_sync.tar" -C "${ASY_PACMAN_SYNC}"
                     echo $SYN_KEY_X |sudo pacman -Su
                     unset SYN_KEY_X
                     break
