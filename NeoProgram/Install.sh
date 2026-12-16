@@ -1,10 +1,10 @@
 #! /bin/sh
 #
 # Program  : Install.sh
-# Version  : V3.0
+# Version  : V3.1
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-16 13:26
+# Date     : 2026-12-16 13:32
 # CopyRight: Copyright (C) 2022-2030 FengZhenhua(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -43,8 +43,8 @@ else
     git clone $INS_Share_Url $INS_Share_Fun
 fi
 # 调入私有函数库
-source ./Share_Fun/Share_Fun_KeySudo.sh
-source ./Share_Fun/Share_Fun_Menu.sh
+source $INS_Share_Fun/Share_Fun_KeySudo.sh
+source $INS_Share_Fun/Share_Fun_Menu.sh
 # 安装各脚本的依赖
 GIT_DEPEND aria2 cmake curl hugo gawk sed curl \
     dnsutils inetutils dnsmasq jq nodejs unzip \
