@@ -35,6 +35,7 @@ SYN_INS_Paru(){
     echo "Paria 安装成功，paru配置完毕 !! "
 }
 #------------------------------------------------------------
+# 暂时废弃
 SYN_INS_Diary(){
     INS_NAME=diary
     INS_EXEPATH=/usr/local/bin
