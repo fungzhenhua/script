@@ -1,14 +1,17 @@
 #! /bin/sh
 #
-# autowhitesur.sh
-# Copyright (C) 2026 Zhen-hua Feng <fengzhenhua@outlook.com>
-# Distributed under terms of the MIT license.
+# Program  : autowhitesur.sh
+# Author   : fengzhenhua
+# Email    : fengzhenhua@outlook.com
+# Date     : 2026-12-17 16:07
+# CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
+# License  : Distributed under terms of the MIT license.
 #
 # 调入私有函数库
 source ~/.Share_Fun/Share_Fun_KeySudo.sh
 #
 # 脚本版本号
-THM_VERSION="V1.0"
+THM_VERSION="V1.1"
 #
 THM_DIR="$HOME/WhiteSurTheme"
 THM_WD=$(fastfetch -s display --format json | jq -r '.[0].result[0].output | "\(.width)x\(.height)"')
@@ -65,13 +68,13 @@ echo $SYN_KEY_X |paru --needed --noconfirm -S gnome-browser-connector \
     gnome-shell-extension-hidetopbar-git \
     gnome-shell-extension-dash-to-dock \
     gnome-shell-extension-kimpanel-git \
-    gnome-shell-extension-blur-my-shell-git
+    gnome-shell-extension-blur-my-shell
 #
 unset SYN_KEY_X
 #
 # 设置主题
 gsettings set org.gnome.desktop.interface cursor-theme 'WhiteSur-cursors'
 gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur'
-gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Light'
+# gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Light'
 gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Light'
 gsettings set org.gnome.desktop.background picture-options 'zoom'
