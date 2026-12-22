@@ -85,7 +85,7 @@ if [[ ${ASY_OPT[build]} == "-B" ]]; then
     fi
     mkdir -p "$ASY_SOURCE"
     # 检测本机是否达到最新状态
-    echo "" # 先换行
+    echo ""                                                             # 先换行
     echo "打包备份Pacman缓存到$ASY_SOURCE"
     SYN_KEY_GET
     echo $SYN_KEY_X |sudo tar -cf  "${ASY_SOURCE}/${ASY_MACHINE_ID}_pkg.tar" -C "${ASY_PACMAN_PKG}" .
