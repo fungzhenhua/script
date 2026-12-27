@@ -3,7 +3,7 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 15:46
+# Date     : 2026-12-27 20:41
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -14,7 +14,7 @@ source ~/.Share_Fun/Share_Fun_Weather.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 版本号
-DY_VERSION="V20.4"
+DY_VERSION="V20.5"
 # 关联数组获取参数变量
 declare -A DY_OPT
 for VAR in "$@"; do
@@ -159,8 +159,11 @@ DY_CLONE(){
     fi
 }
 # 删除了博客模式的复杂结构
+mirror_available(){
+    GIT_TERMINAL_PROMPT=0 timeout 8 git ls-remote "$1" >/dev/null 2>&1
+}
 USB_DETECT_URL(){
-    if mirror_available "${DY_URL}"; then
+    if mirror_available "${DY_PATH}"; then
         echo "网络畅通，$DY_VER 启动成功!"
         echo "源更新: ${DY_PCLONESITE}"
         cd $DY_PATH
@@ -176,22 +179,29 @@ USB_DETECT_URL(){
     fi
 }
 #=========================脚本更新=========================
+# TODO hugo-next
 ThemeUpdate(){
-# hexo-next 主题升级, TODO hugo-next
-    rm -rf $DY_PATH/themes/next
-    git clone https://github.com/next-theme/hexo-theme-next.git $DY_PATH/themes/next
-    cd $DY_PATH/themes/next
-    git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
-    sed -i "s/^\$black-deep.*$/\$black-deep = "$DY_NEXT_COLOR"/g" \
-        $DY_PATH/themes/next/source/css/_variables/base.styl
-    sed -i "s/#222/"$DY_NEXT_COLOR"/g" $DY_PATH/_config.next.yml
-    echo "\$content-desktop     = 900px;" >> $DY_PATH/themes/next/source/css/_variables/Muse.styl
-    echo "\$content-desktop-large     = 1200px;" >> $DY_PATH/themes/next/source/css/_variables/Muse.styl
-    sed -i "s/background: var(--btn-default-bg);//g" \
-        $DY_PATH/themes/next/source/css/_schemes/Muse/_header.styl
-    cd $DY_PATH
-    hexo g
-    echo "The next theme of hexo has been updated, happy diary !!"
+    case "$DY_GENERATOR" in
+        hexo)
+            rm -rf $DY_PATH/themes/next
+            git clone https://github.com/next-theme/hexo-theme-next.git $DY_PATH/themes/next
+            cd $DY_PATH/themes/next
+            git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
+            sed -i "s/^\$black-deep.*$/\$black-deep = "$DY_NEXT_COLOR"/g" \
+                $DY_PATH/themes/next/source/css/_variables/base.styl
+            sed -i "s/#222/"$DY_NEXT_COLOR"/g" $DY_PATH/_config.next.yml
+            echo "\$content-desktop     = 900px;" >> $DY_PATH/themes/next/source/css/_variables/Muse.styl
+            echo "\$content-desktop-large     = 1200px;" >> $DY_PATH/themes/next/source/css/_variables/Muse.styl
+            sed -i "s/background: var(--btn-default-bg);//g" \
+                $DY_PATH/themes/next/source/css/_schemes/Muse/_header.styl
+            cd $DY_PATH
+            hexo g
+            echo "The next theme of hexo has been updated, happy diary !!"
+            ;;
+        hugo)
+            echo "${DY_VER} 目前为 hugo-next 定制版，需手动设置!"
+            ;;
+    esac
 }
 #=========================定义函数=========================
 # 此处应当在电脑上配置好帐号 DY_UNAME 和 DY_SUNAME 的github-cli 登录, 因为时间关系暂不写成通用程序
@@ -424,8 +434,7 @@ case ${1:-} in
         fi
         ;;
     "-TU"|"-tu"|"--ThemeUpdate")
-        # ThemeUpdate
-        echo "$DY_VER 初步切换到hugo构建引擎，暂时不支持hugo-next主题修改，若升级请手动执行升级！"
+        ThemeUpdate
         ;;
     "-XL"|"-xl")
         NEO_LIST "${DY_SOURC[*]}" 1
