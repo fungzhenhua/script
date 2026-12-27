@@ -1,8 +1,8 @@
 #! /bin/sh
 #
 # Program  : syndns.sh
-# Version  : v5.0
-# Date     : 2026-03-26 10:41
+# Version  : V5.1
+# Date     : 2026-12-27 16:56
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
 # CopyRight: Copyright (C) 2022-2025 FengZhenhua(冯振华)
@@ -10,8 +10,25 @@
 #
 # 调入私有函数库
 source ~/.Share_Fun/Share_Fun_KeySudo.sh
+source ~/.Share_Fun/Share_Fun_Install.sh
 #
-# 定义变量
+# 版本号
+SYN_VERSION="V5.1"
+# 关联数组获取参数变量
+declare -A SYN_OPT
+for VAR in "$@"; do
+    case "$VAR" in
+        "-i"|"-I"|"--install")
+            SYN_OPT[install]="-I"
+        ;;
+        "-v"|"-V"|"--version")
+            SYN_OPT[version]="-V"
+        ;;
+    esac
+done
+#=========================安装脚本=========================
+SFI_INSTALL "${SYN_OPT[install]}" "${0}" "${SYN_OPT[version]}" "$SYN_VERSION"
+# 配置变量
 SYN_NAME=${0%.sh}
 SYN_NAME=${SYN_NAME##*/}
 SYN_EXE="/usr/local/bin/${SYN_NAME}"
@@ -170,14 +187,7 @@ SYNDNS_PROCESS(){
 }
 # 安装和更新
 if [ $# -gt 0 ]; then
-    if [ $1 == "-i" -o $1 == "-I" ]; then
-        GIT_DEPEND dnsutils inetutils dnsmasq jq
-        SYN_KEY_GET
-        echo $SYN_KEY_X | sudo -S cp -f $0 $SYN_EXE
-        echo $SYN_KEY_X | sudo -S chmod +x $SYN_EXE
-        SYN_SET_COF
-        exit
-    elif [[ $1 =~ ".json" ]] || [[ $1 =~ ".dom" ]]; then
+    if [[ $1 =~ ".json" ]] || [[ $1 =~ ".dom" ]]; then
         if [[ $1 =~ ".json" ]]; then
             SYN_ADDRESS=($(cat $1|jq -r '.children[]' |grep "\"uri\":"))
             SYN_ADDRESS=(${SYN_ADDRESS[*]#*//})
@@ -185,9 +195,9 @@ if [ $# -gt 0 ]; then
             SYN_ADDRESS=(${SYN_ADDRESS[*]%%/*})
             SYN_ADDRESS=(${SYN_ADDRESS[*]%%\"*})
             SYN_ADDRESS=(${SYN_ADDRESS[*]%%*[0-9]})  # 去除非域名
-            SYN_ADDRESS=(`echo ${SYN_ADDRESS[@]}|sed -e 's/ /\n/g'|sort |uniq`)
-        elif [[ $1 =~ ".dom" ]]; then
-            SYN_ADDRESS=($(cat $1))
+                SYN_ADDRESS=(`echo ${SYN_ADDRESS[@]}|sed -e 's/ /\n/g'|sort |uniq`)
+            elif [[ $1 =~ ".dom" ]]; then
+                SYN_ADDRESS=($(cat $1))
         fi
         if [ ! -e $SYN_ADD ]; then
             touch $SYN_ADD
