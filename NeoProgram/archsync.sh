@@ -3,7 +3,7 @@
 # Program  : archsync.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-17 21:33
+# Date     : 2026-12-27 15:18
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -13,7 +13,7 @@ source ~/.Share_Fun/Share_Fun_KeySudo.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 脚本版本号
-ASY_VERSION="V2.5"
+DY_VERSION="V2.6"
 # 关联数组获取参数变量
 declare -A ASY_OPT
 for VAR in "$@"; do
@@ -36,15 +36,8 @@ for VAR in "$@"; do
     esac
 done
 # 保存脚本变量
-# ASY_ARGS=( "$0" "$@" )
-DY_VERSION="${0##*/}-$ASY_VERSION"
-if [[ ${ASY_OPT[version]} == "-V" ]]; then
-    SFI_INSTALL ${ASY_OPT[version]} ${0} $DY_VERSION
-else
-    SFI_INSTALL ${ASY_OPT[install]} ${0} $DY_VERSION
-fi
+SFI_INSTALL "${ASY_OPT[install]}" "${0}" "${ASY_OPT[version]}" "$DY_VERSION"
 #=========================安装脚本=========================
-exit
 # 脚本变量
 ASY_PACMAN_PKG="/var/cache/pacman/pkg"
 ASY_PACMAN_SYNC="/var/lib/pacman/sync"

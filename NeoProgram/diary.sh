@@ -3,7 +3,7 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-11-30 00:07
+# Date     : 2026-12-27 15:46
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -13,13 +13,28 @@ source ~/.Share_Fun/Share_Fun_KeySudo.sh
 source ~/.Share_Fun/Share_Fun_Weather.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
-# 保存脚本变量
-DY_ARGS=( "$0" "$@" )
-DY_VERSION="${DY_ARGS[0]##*/}-V20.3"
+# 版本号
+DY_VERSION="V20.4"
+# 关联数组获取参数变量
+declare -A DY_OPT
+for VAR in "$@"; do
+    case "$VAR" in
+        "-i"|"-I"|"--install")
+            DY_OPT[install]="-I"
+        ;;
+        "-v"|"-V"|"--version")
+            DY_OPT[version]="-V"
+        ;;
+    esac
+done
 #=========================安装脚本=========================
-SFI_INSTALL ${DY_ARGS[1]} ${DY_ARGS[0]} $DY_VERSION
+SFI_INSTALL "${DY_OPT[install]}" "${0}" "${DY_OPT[version]}" "$DY_VERSION"
 # 变量配置
-DY_NAME=diary ; DY_NAME_SH="diary.sh" ; DY_BNAME=main
+DY_NAME_SH="${0##*/}"
+DY_NAME="${DY_NAME_SH%.sh}"
+DY_NAME_SH="${DY_NAME}.sh"
+DY_VER="${DY_NAME}-$DY_VERSION"
+DY_BNAME=main
 DY_REMOTE=origin
 DY_BRANCH=main
 DY_SOURCE="$HOME/.DY_SCE"
@@ -146,7 +161,7 @@ DY_CLONE(){
 # 删除了博客模式的复杂结构
 USB_DETECT_URL(){
     if mirror_available "${DY_URL}"; then
-        echo "网络畅通，$DY_VERSION 启动成功!"
+        echo "网络畅通，$DY_VER 启动成功!"
         echo "源更新: ${DY_PCLONESITE}"
         cd $DY_PATH
         git pull &> /dev/null
@@ -239,7 +254,7 @@ DY_PUSH(){
 DY_HELP(){
 cat << EOF
 用法：$DY_NAME [选项] 文章标题
-版本：$DY_VERSION
+版本：$DY_VER
 选项：
     -c --config            修改主站配置文件
     -c-next --config--next 修改主题配置文件
@@ -410,7 +425,7 @@ case ${1:-} in
         ;;
     "-TU"|"-tu"|"--ThemeUpdate")
         # ThemeUpdate
-        echo "$DY_VERSION 初步切换到hugo构建引擎，暂时不支持hugo-next主题修改，若升级请手动执行升级！"
+        echo "$DY_VER 初步切换到hugo构建引擎，暂时不支持hugo-next主题修改，若升级请手动执行升级！"
         ;;
     "-XL"|"-xl")
         NEO_LIST "${DY_SOURC[*]}" 1
