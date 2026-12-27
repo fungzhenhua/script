@@ -18,7 +18,6 @@ DY_VERSION="V20.6"
 # 关联数组获取参数变量
 declare -A DY_OPT
 for VAR in "${@,,}"; do
-    echo $VAR
     case "$VAR" in
         "-i"|"--install")
             DY_OPT[install]="-I"
