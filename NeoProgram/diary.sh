@@ -3,7 +3,7 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 20:41
+# Date     : 2026-12-27 22:47
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -14,15 +14,16 @@ source ~/.Share_Fun/Share_Fun_Weather.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 版本号
-DY_VERSION="V20.5"
+DY_VERSION="V20.6"
 # 关联数组获取参数变量
 declare -A DY_OPT
-for VAR in "$@"; do
+for VAR in "${@,,}"; do
+    echo $VAR
     case "$VAR" in
-        "-i"|"-I"|"--install")
+        "-i"|"--install")
             DY_OPT[install]="-I"
         ;;
-        "-v"|"-V"|"--version")
+        "-v"|"--version")
             DY_OPT[version]="-V"
         ;;
     esac

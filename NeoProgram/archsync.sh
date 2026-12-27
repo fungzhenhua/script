@@ -3,7 +3,7 @@
 # Program  : archsync.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 15:18
+# Date     : 2026-12-27 22:48
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
@@ -13,24 +13,24 @@ source ~/.Share_Fun/Share_Fun_KeySudo.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 #
 # 脚本版本号
-DY_VERSION="V2.6"
+DY_VERSION="V2.7"
 # 关联数组获取参数变量
 declare -A ASY_OPT
-for VAR in "$@"; do
+for VAR in "${@,,}"; do
     case "$VAR" in
-        "-i"|"-I"|"--install")
+        "-i"|"--install")
             ASY_OPT[install]="-I"
         ;;
-        "-v"|"-V"|"--version")
+        "-v"|"--version")
             ASY_OPT[version]="-V"
         ;;
-        "-b"|"-B"|"--build")
+        "-b"|"--build")
             ASY_OPT[build]="-B"
         ;;
-        "-p"|"-P"|"--pacman")
+        "-p"|"--pacman")
             ASY_OPT[pacman]="-P"
         ;;
-        "-n"|"-N"|"--neovim")
+        "-n"|"--neovim")
             ASY_OPT[neovim]="-N"
         ;;
     esac

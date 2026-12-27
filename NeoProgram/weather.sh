@@ -3,24 +3,23 @@
 # Program  : weather.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
+# Date     : 2026-12-27 22:50
 # CopyRight: Copyright (C) 2022-2025 FengZhenhua(冯振华)
 # License  : Distributed under terms of the MIT license.
-# Version  : V3.0
-# Date     : 2025-03-26 00:42
 #
 # 调入私有函数库
 source ~/.Share_Fun/Share_Fun_Install.sh
 source ~/.Share_Fun/Share_Fun_Weather.sh
 # 版本号
-WT_VERSION="V3.1"
+WT_VERSION="V3.2"
 # 关联数组获取参数变量
 declare -A WT_OPT
-for VAR in "$@"; do
+for VAR in "${@,,}"; do
     case "$VAR" in
-        "-i"|"-I"|"--install")
+        "-i"|"--install")
             WT_OPT[install]="-I"
         ;;
-        "-v"|"-V"|"--version")
+        "-v"|"--version")
             WT_OPT[version]="-V"
         ;;
     esac

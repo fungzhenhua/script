@@ -3,7 +3,7 @@
 # Program  : seewo.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 16:20
+# Date     : 2026-12-27 22:49
 # CopyRight: Copyright (C) 2026-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 # Seewo Board Synthesizer: Automated Teaching Whiteboard Content Compiler
@@ -12,15 +12,15 @@
 source ~/.Share_Fun/Share_Fun_KeySudo.sh
 source ~/.Share_Fun/Share_Fun_Install.sh
 # 版本号
-SW_VERSION="V1.8"
+SW_VERSION="V1.9"
 # 关联数组获取参数变量
 declare -A SW_OPT
-for VAR in "$@"; do
+for VAR in "${@,,}"; do
     case "$VAR" in
-        "-i"|"-I"|"--install")
+        "-i"|"--install")
             SW_OPT[install]="-I"
         ;;
-        "-v"|"-V"|"--version")
+        "-v"|"--version")
             SW_OPT[version]="-V"
         ;;
     esac
