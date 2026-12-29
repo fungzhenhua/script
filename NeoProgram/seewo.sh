@@ -3,16 +3,39 @@
 # Program  : seewo.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 22:49
+# Date     : 2026-12-29 18:22
 # CopyRight: Copyright (C) 2026-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 # Seewo Board Synthesizer: Automated Teaching Whiteboard Content Compiler
 #
-# 调入私有函数库
-source ~/.Share_Fun/Share_Fun_KeySudo.sh
-source ~/.Share_Fun/Share_Fun_Install.sh
 # 版本号
-SW_VERSION="V1.9"
+SW_VERSION="V2.0"
+# 检测私有函数库
+INS_Share_Fun="$HOME/.Share_Fun"
+INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
+exits=(
+    Share_Fun_Install.sh
+    Share_Fun_KeySudo.sh
+    Share_Fun_Menu.sh
+    Share_Fun_Set.sh
+    Share_Fun_Source.sh
+    Share_Fun_Weather.sh
+)
+if [ -e "$INS_Share_Fun" ]; then
+    files=( "$INS_Share_Fun"/* )
+    names=( "${files[@]##*/}" )
+    for s in ${exits[@]}; do
+        if [[ ! "${names[@]}" =~  "$s" ]]; then
+            rm -rf "$INS_Share_Fun"
+            git clone $INS_Share_Url $INS_Share_Fun
+        fi
+    done
+else
+    git clone $INS_Share_Url $INS_Share_Fun
+fi
+# 调入私有函数库
+source $INS_Share_Fun/Share_Fun_Menu.sh
+source $INS_Share_Fun/Share_Fun_Install.sh
 # 关联数组获取参数变量
 declare -A SW_OPT
 for VAR in "${@,,}"; do

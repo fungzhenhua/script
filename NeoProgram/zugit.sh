@@ -1,18 +1,55 @@
 #! /bin/sh
 #
 # Program  : zugit.sh
-# Date     : 2025-03-26 13:47
+# Date     : 2026-12-29 18:44
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
 # CopyRight: Copyright (C) 2024 FengZhenhua(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
-# 调入私有函数库
-source ~/.Share_Fun/Share_Fun_Menu.sh
-source ~/.Share_Fun/Share_Fun_KeySudo.sh
+USB_VERSION="V10.9"
+# 检测私有函数库
+INS_Share_Fun="$HOME/.Share_Fun"
+INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
+exits=(
+    Share_Fun_Menu.sh
+    Share_Fun_KeySudo.sh
+    Share_Fun_Install.sh
+)
+if [ -e "$INS_Share_Fun" ]; then
+    files=( "$INS_Share_Fun"/* )
+    names=( "${files[@]##*/}" )
+    for s in ${exits[@]}; do
+        if [[ ! "${names[@]}" =~  "$s" ]]; then
+            rm -rf "$INS_Share_Fun"
+            git clone $INS_Share_Url $INS_Share_Fun
+        else
+            source $INS_Share_Fun/$s
+        fi
+    done
+else
+    git clone $INS_Share_Url $INS_Share_Fun
+fi
+# 关联数组获取参数变量
+declare -A USB_OPT
+for VAR in "${@,,}"; do
+    case "$VAR" in
+        "-i"|"--install")
+            USB_OPT[install]="-I"
+            ;;
+        "-v"|"--version")
+            USB_OPT[version]="-V"
+            ;;
+        "-u"|"--update")
+            USB_OPT[update]="-U"
+            ;;
+    esac
+done
+#=========================安装脚本=========================
+SFI_INSTALL "${USB_OPT[install]}" "${0}" "${USB_OPT[version]}" "$USB_VERSION"
 #
 USB_NAME=ugit ; USB_NAME_SH="zugit.sh" ; USB_BNAME=usbmain
-USB_VERSION="${USB_NAME}-V10.8"
+USB_VER="${USB_NAME}-${USB_VERSION}"
 USB_REGISTER=".uregister"
 USB_RCFG_TAG=".ugitrcf"
 USB_SCFG=.git/config
@@ -30,32 +67,20 @@ USB_DETECT_URL(){
     wget --spider -T 5 -q -t 2 $1
 }
 # 安装脚本到系统目录
-if [[ $# -gt 0 ]]; then
-    if [[ $0 =~ ".sh" ]]; then
-        if [ $1 == "-i" -o $1 == "-I" -o $1 == "--install" -o $1 == "--INSTALL" ]; then
-            GIT_DEPEND trash-cli curl gawk sed grep
-            sudo cp -f $0 $USB_EXE
-            sudo chmod 755 $USB_EXE
-            echo "ugit-${USB_VERSION}成功安装到: $USB_EXE"
-            exit
-        fi
+if [ "${USB_OPT[update]}" == "-u" ]; then
+    GIT_DEPEND trash-cli curl gawk sed grep
+    USB_DETECT_URL "${USB_UPDATE_URLS[0]}"
+    if [ $? = 0 ]; then
+        USB_UPDATE_URL=${USB_UPDATE_URLS[0]}
     else
-        if [ $1 == "-u" -o $1 == "-U" -o $1 == "--update" -o $1 == "--UPDATE" ]; then
-            GIT_DEPEND trash-cli curl gawk sed grep
-            USB_DETECT_URL "${USB_UPDATE_URLS[0]}"
-            if [ $? = 0 ]; then
-                USB_UPDATE_URL=${USB_UPDATE_URLS[0]}
-            else
-                USB_UPDATE_URL=${USB_UPDATE_URLS[1]}
-            fi
-            USB_DETECT_URL "${USB_UPDATE_URL}"
-            if [ $? = 0 ]; then
-                sudo curl -o $USB_EXE $USB_UPDATE_URL
-                sudo chmod +x $USB_EXE
-                echo "ugit-${USB_VERSION} 网络升级成功!"
-                exit
-            fi
-        fi
+        USB_UPDATE_URL=${USB_UPDATE_URLS[1]}
+    fi
+    USB_DETECT_URL "${USB_UPDATE_URL}"
+    if [ $? = 0 ]; then
+        sudo curl -o $USB_EXE $USB_UPDATE_URL
+        sudo chmod +x $USB_EXE
+        echo "ugit-${USB_VER} 网络升级成功!"
+        exit
     fi
 fi
 # 定义默认commit
@@ -68,7 +93,7 @@ if [ -e $USB_REMORT ]; then
     USB_ARR=($(lsblk -o UUID,MOUNTPOINT | grep "/run/media/"|awk '{print $2}'))
 fi
 if [[ "${#USB_ARR[*]}" -eq 0 ]]; then
-    echo "${USB_VERSION} 未检测到U盘， 请插入U盘后重试!"
+    echo "${USB_VER} 未检测到U盘， 请插入U盘后重试!"
     exit
 fi
 # 检测U盘使用量，超过阈值给出提示
@@ -198,7 +223,7 @@ NEO_EDIT(){
 USB_HELP(){
 cat << EOF
 用法：ugit  [选项]
-版本：$USB_VERSION
+版本：$USB_VER
 ugit.sh -i --install       安装
         -h --help          帮助
         -l                 列出本地仓库/编辑
@@ -218,8 +243,6 @@ if [ $# -gt 0 ]; then
     if [ $1 == "-l" -o $1 == "--list" -o $1 == "--LIST" ]; then
         NEO_LIST "${USB_SYNC_MAP_ALL[*]}" 1  # 默认设置为列出远程已经配置的仓库
         NEO_EDIT $EDFILE
-    elif [ $1 == "-v" -o $1 == "-V" -o $1 == "--version" -o $1 == "--VERSION" ]; then
-        echo "${USB_VERSION}"
     elif [ $1 == "-h" -o $1 == "-H" -o $1 == "--help" -o $1 == "--HELP" ]; then
         USB_HELP
     elif [ $1 == "--theme" -o $1 == "--THEME" ]; then

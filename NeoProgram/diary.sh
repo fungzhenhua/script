@@ -3,18 +3,35 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 22:47
+# Date     : 2026-12-29 18:20
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
-# 调入私有函数库
-source ~/.Share_Fun/Share_Fun_Menu.sh
-source ~/.Share_Fun/Share_Fun_KeySudo.sh
-source ~/.Share_Fun/Share_Fun_Weather.sh
-source ~/.Share_Fun/Share_Fun_Install.sh
-#
 # 版本号
-DY_VERSION="V20.6"
+DY_VERSION="V21.1"
+# 检测私有函数库
+INS_Share_Fun="$HOME/.Share_Fun"
+INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
+exits=(
+    Share_Fun_Install.sh
+    Share_Fun_KeySudo.sh
+    Share_Fun_Menu.sh
+    Share_Fun_Weather.sh
+)
+if [ -e "$INS_Share_Fun" ]; then
+    files=( "$INS_Share_Fun"/* )
+    names=( "${files[@]##*/}" )
+    for s in ${exits[@]}; do
+        if [[ ! "${names[@]}" =~  "$s" ]]; then
+            rm -rf "$INS_Share_Fun"
+            git clone $INS_Share_Url $INS_Share_Fun
+        else
+            source $INS_Share_Fun/$s
+        fi
+    done
+else
+    git clone $INS_Share_Url $INS_Share_Fun
+fi
 # 关联数组获取参数变量
 declare -A DY_OPT
 for VAR in "${@,,}"; do
@@ -65,6 +82,8 @@ DY_GET_INF(){
         echo "DY_GENERATOR=\"hugo\""                                          >> $DY_CFG
         echo "# 博客的远程地址，如git@github.com:xiaoming/xiaoming.github.io" >> $DY_CFG
         echo "DY_PCLONESITE="                                                 >> $DY_CFG
+        echo "# 私人文档的远程地址，如git@github.com:xiaoming/diary" >> $DY_CFG
+        echo "DY_DEF_SITE="                                                 >> $DY_CFG
         echo "# 博客在github上的帐户名"                                       >> $DY_CFG
         echo "DY_UAUTH="                                                      >> $DY_CFG
         echo "# 同步博客在github上的帐户名"                                   >> $DY_CFG
@@ -84,6 +103,7 @@ DY_GET_INF(){
         DY_SUNAME="${DY_SUAUTH}.github.io"
         DY_URL="https://${DY_UNAME}"
         DY_PATH="$DY_SOURCE/${DY_UNAME}"
+        DY_DEF_PATH="$DY_SOURCE/${DY_NAME}"
         case "$DY_GENERATOR" in
             hexo)
                 DY_SOC="$DY_PATH/source"
@@ -132,13 +152,17 @@ DY_CLONE_X(){
     if [ ! -e "$2" ]; then
         mkdir -p $2
         git clone $1 $2
-        echo "博客源文档目录$1 已经下载成功，Happy diarying ！"
+        echo "目录$1 已经下载成功，Happy diarying ！"
     else
         if [ ! -s "$2" ]; then
             rm -rf $2
             git clone $1 $2
-            echo "博客源文档目录$1 已经下载成功，Happy diarying ！"
+            echo "目录$1 已经下载成功，Happy diarying ！"
         fi
+    fi
+    if [ ! -e "$2/README.md" ]; then
+        touch "$2/README.md"
+        echo "${DY_NAME} 于 $(date) 创建本仓库!" > "$2/README.md"
     fi
     touch $DY_IGNORE
     echo "/.deploy_git/"      >  $DY_IGNORE
@@ -148,25 +172,31 @@ DY_CLONE_X(){
     echo "hugo_stats.json"   >> $DY_IGNORE
     echo "db.json"           >> $DY_IGNORE
 }
+# 2026-12-29 15:09 改写为有参数形式
 DY_CLONE(){
-    if [ ! -e $DY_SOURCE ]; then
-        mkdir -p $DY_SOURCE
+    if [ ! -e $1 ]; then
+        mkdir -p $1
     fi
-    DY_IGNORE="${DY_PATH}/.gitignore"
+    DY_IGNORE="$2/.gitignore"
     if [ ! -e "$DY_IGNORE" ]; then
-        DY_CLONE_X "$DY_PCLONESITE"  "$DY_PATH"
+        DY_CLONE_X "$3"  "$4"
         exit
     fi
 }
-# 删除了博客模式的复杂结构
+# 2026-12-29 16:46 修改探测逻辑
 mirror_available(){
     GIT_TERMINAL_PROMPT=0 timeout 8 git ls-remote "$1" >/dev/null 2>&1
 }
 USB_DETECT_URL(){
     if mirror_available "${DY_PATH}"; then
         echo "网络畅通，$DY_VER 启动成功!"
-        echo "源更新: ${DY_PCLONESITE}"
-        cd $DY_PATH
+        if [[ $1 == "" ]]; then
+            echo "日记源更新: ${DY_DEF_SITE}"
+            cd $DY_DEF_PATH
+        else
+            echo "博客源更新: ${DY_PCLONESITE}"
+            cd $DY_PATH
+        fi
         git pull &> /dev/null
         echo "源更新: 成功! "
     else
@@ -389,8 +419,10 @@ else
     DY_SERVE_SWITCH --root off blog
     DY_SERVE_SWITCH --root off caddy
 fi
-# 检测目录并下载
-DY_CLONE
+# 检测公开博客目录并下载
+DY_CLONE "$DY_SOURCE" "$DY_PATH" "$DY_PCLONESITE" "$DY_PATH"
+# 检测私有文档目录并下载
+DY_CLONE "$DY_SOURCE" "$DY_DEF_PATH" "$DY_DEF_SITE" "$DY_DEF_PATH"
 # 探测博客网址畅通及同步远程源
 case ${1:-} in
     "--Setsym"|"--SetSym")
@@ -403,35 +435,36 @@ case ${1:-} in
         exit
         ;;
     *)
-        USB_DETECT_URL
+        USB_DETECT_URL  "${1:-}"
         ;;
 esac
-# 检测默认文章
-if [ -z "${DY_DEF+x}" ]; then
-    echo "默认文章未设置，设置默认文章启动 ... ..."
-    sleep 2
-    NEO_LIST "${DY_FILES[*]}" 1
-    echo "# 默认文章"                   >> $DY_CFG
-    echo "DY_DEF=\"$DY_ART/$EDFILE\""   >> $DY_CFG
-    echo "默认文章已经设置为:$EDFILE !"
-    exit
-fi
-#=========================管理博客=========================
+#===管理博客===
 case ${1:-} in
     "")
-        if [[ "${DY_FILES[*]}" =~ "${DY_DEF##*/}"  && "${DY_ART}" == "${DY_DEF%/*}" ]]; then
-            GetNetWeather &> /dev/null
-            sed -i "1,/^$/{s/^$/\n## $DY_DATE $AdWeather $AdCity ##\n\n<++>\n/}"  $DY_DEF
-            $DY_EDIT +%s/"<++>"//g $DY_DEF
-            DY_PUSH   $DY_DEF
+        # 默认无参数启动时自动进入私人日记模式，每年一个文档, 不支持删除
+        cd ${DY_DEF_PATH}
+        git pull
+        DY_FILES=("$DY_DEF_PATH"/*)
+        DY_DEF="$DY_DEF_PATH/$(date +"%Y年")工作记录.md"
+        if [[ "${DY_FILES[@]}" =~ "${DY_DEF}" ]]; then
+            sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER $DY_MOD_TIME /" "$DY_DEF"
         else
-            echo "默认文章《$DY_DEF》查询失败，重新设置默认文章启动 ... ..."
-            sleep 2
-            NEO_LIST "${DY_FILES[*]}" 1
-            sed -i "s#^DY_DEF=.*#DY_DEF=\"$DY_ART/$EDFILE\"#"   $DY_CFG
-            echo "默认文章已经设置为:$EDFILE !"
-            exit
+            touch ${DY_DEF}
+            echo "---" > ${DY_DEF}
+            echo "title: 日记" >> ${DY_DEF}
+            echo "Description: diary 创建" >> ${DY_DEF}
+            echo "date: ${DY_MOD_TIME}"    >> ${DY_DEF}
+            echo "lastmod: ${DY_MOD_TIME}" >> ${DY_DEF}
+            echo "---" >> ${DY_DEF}
+            echo "" >> ${DY_DEF}
         fi
+        GetNetWeather &> /dev/null
+        sed -i "0,/^$/{s/^$/\n## $DY_DATE $AdWeather $AdCity ##\n\n<++>\n/}"  ${DY_DEF}
+        $DY_EDIT +%s/"<++>"//g $DY_DEF
+        git add .
+        git commit -m "$COMMENT" &> /dev/null
+        git push &> /dev/null
+        echo -e "${DY_DEF} 已经同步到远程仓库 ${DY_DEF_SITE} !"
         ;;
     "-TU"|"-tu"|"--ThemeUpdate")
         ThemeUpdate
@@ -492,7 +525,7 @@ case ${1:-} in
         ;;
     *)
         DY_DEF="$DY_ART/${1:-}.md"
-        if [[ "${DY_FILES[*]}" =~ "${1:-}.md" ]]; then
+        if [[ "${DY_FILES[@]}" =~ "${1:-}.md" ]]; then
             echo -n "文章《${1:-}》已经存在，编辑 y/n : "; read QueRen
             if [ $QueRen == "Y" -o $QueRen == "y" ]; then
                 sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER $DY_MOD_TIME /" "$DY_DEF"

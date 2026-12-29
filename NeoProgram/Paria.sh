@@ -1,7 +1,6 @@
 #! /bin/sh
 #
 # Program: Paria.sh
-# Version: V2.2
 # Author : Zhen-Hua Feng
 # Email  : fengzhenhua@outlook.com
 # Date   : 2025-04-06 19:56
@@ -9,8 +8,27 @@
 #
 # Distributed under terms of the MIT license.
 #
-# 调入私有函数库
-source ~/.Share_Fun/Share_Fun_KeySudo.sh
+PA_Version="V2.2"
+# 检测私有函数库
+INS_Share_Fun="$HOME/.Share_Fun"
+INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
+exits=(
+    Share_Fun_KeySudo.sh
+)
+if [ -e "$INS_Share_Fun" ]; then
+    files=( "$INS_Share_Fun"/* )
+    names=( "${files[@]##*/}" )
+    for s in ${exits[@]}; do
+        if [[ ! "${names[@]}" =~  "$s" ]]; then
+            rm -rf "$INS_Share_Fun"
+            git clone $INS_Share_Url $INS_Share_Fun
+        else
+            source $INS_Share_Fun/$s
+        fi
+    done
+else
+    git clone $INS_Share_Url $INS_Share_Fun
+fi
 # 取得基本信息
 GIT_DOMIN=`echo "$2" | cut -f3 -d'/'`;
 GIT_OTHER=`echo "$2" | cut -f4- -d'/'`;

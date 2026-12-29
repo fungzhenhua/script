@@ -3,17 +3,34 @@
 # Program  : archsync.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-27 22:48
+# Date     : 2026-12-29 18:21
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
-# 调入私有函数库
-source ~/.Share_Fun/Share_Fun_Menu.sh
-source ~/.Share_Fun/Share_Fun_KeySudo.sh
-source ~/.Share_Fun/Share_Fun_Install.sh
-#
-# 脚本版本号
-DY_VERSION="V2.7"
+# 版本号
+DY_VERSION="V2.8"
+# 检测私有函数库
+INS_Share_Fun="$HOME/.Share_Fun"
+INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
+exits=(
+    Share_Fun_Install.sh
+    Share_Fun_KeySudo.sh
+    Share_Fun_Menu.sh
+)
+if [ -e "$INS_Share_Fun" ]; then
+    files=( "$INS_Share_Fun"/* )
+    names=( "${files[@]##*/}" )
+    for s in ${exits[@]}; do
+        if [[ ! "${names[@]}" =~  "$s" ]]; then
+            rm -rf "$INS_Share_Fun"
+            git clone $INS_Share_Url $INS_Share_Fun
+        else
+            source $INS_Share_Fun/$s
+        fi
+    done
+else
+    git clone $INS_Share_Url $INS_Share_Fun
+fi
 # 关联数组获取参数变量
 declare -A ASY_OPT
 for VAR in "${@,,}"; do
