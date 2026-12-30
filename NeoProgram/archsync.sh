@@ -8,7 +8,7 @@
 # License  : Distributed under terms of the MIT license.
 #
 # 版本号
-DY_VERSION="V2.8"
+DY_VERSION="V2.9"
 # 检测私有函数库
 INS_Share_Fun="$HOME/.Share_Fun"
 INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
@@ -37,6 +37,9 @@ for VAR in "${@,,}"; do
     case "$VAR" in
         "-i"|"--install")
             ASY_OPT[install]="-I"
+        ;;
+        "-r"|"--remove")
+            ASY_OPT[install]="-R"
         ;;
         "-v"|"--version")
             ASY_OPT[version]="-V"

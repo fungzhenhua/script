@@ -3,12 +3,12 @@
 # Program  : weather.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-29 23:43
+# Date     : 2026-12-30 09:40
 # CopyRight: Copyright (C) 2022-2025 FengZhenhua(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
 # 版本号
-WT_VERSION="V3.4"
+WT_VERSION="V3.5"
 # 检测私有函数库
 INS_Share_Fun="$HOME/.Share_Fun"
 INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
@@ -37,6 +37,9 @@ for VAR in "${@,,}"; do
         "-i"|"--install")
             WT_OPT[install]="-I"
         ;;
+        "-r"|"--remove")
+            WT_OPT[install]="-R"
+        ;;
         "-v"|"--version")
             WT_OPT[version]="-V"
         ;;
@@ -44,10 +47,6 @@ for VAR in "${@,,}"; do
 done
 #=========================安装脚本=========================
 SFI_INSTALL "${WT_OPT[install]}" "${0}" "${WT_OPT[version]}" "$WT_VERSION"
-# 自动更新天气信息
-if [ $WTTime -gt $WTSpace ]; then
-    GetNetWeather
-fi
 # 输出天气、地址信息
 case ${1:-} in
     -[uU])

@@ -9,7 +9,7 @@
 # Seewo Board Synthesizer: Automated Teaching Whiteboard Content Compiler
 #
 # 版本号
-SW_VERSION="V2.0"
+SW_VERSION="V2.1"
 # 检测私有函数库
 INS_Share_Fun="$HOME/.Share_Fun"
 INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
@@ -42,6 +42,9 @@ for VAR in "${@,,}"; do
     case "$VAR" in
         "-i"|"--install")
             SW_OPT[install]="-I"
+        ;;
+        "-r"|"--remove")
+            DY_OPT[install]="-R"
         ;;
         "-v"|"--version")
             SW_OPT[version]="-V"

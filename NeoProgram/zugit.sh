@@ -37,6 +37,9 @@ for VAR in "${@,,}"; do
         "-i"|"--install")
             USB_OPT[install]="-I"
             ;;
+        "-r"|"--remove")
+            USB_OPT[install]="-R"
+        ;;
         "-v"|"--version")
             USB_OPT[version]="-V"
             ;;

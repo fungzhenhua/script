@@ -3,12 +3,12 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-29 18:20
+# Date     : 2026-12-30 09:31
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
 # 版本号
-DY_VERSION="V21.1"
+DY_VERSION="V21.2"
 # 检测私有函数库
 INS_Share_Fun="$HOME/.Share_Fun"
 INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
@@ -38,6 +38,9 @@ for VAR in "${@,,}"; do
     case "$VAR" in
         "-i"|"--install")
             DY_OPT[install]="-I"
+        ;;
+        "-r"|"--remove")
+            DY_OPT[install]="-R"
         ;;
         "-v"|"--version")
             DY_OPT[version]="-V"
@@ -262,11 +265,11 @@ DY_PUSH(){
     local DY_ED_FILE="$1"
     DY_TEMP=$1 ; DY_TEMP=${DY_TEMP##*/}; DY_TEMP=${DY_TEMP%%.*}
     local DY_ED_INFO="${2:-$DY_TEMP}"
-    DY_PU_INF=("[d]发布博客"  "[s]预览博客" "[b]回归编辑" "[q]退出")
+    DY_PU_INF=("[p]发布博客"  "[s]预览博客" "[b]回归编辑" "[q]退出")
     echo -e "\033[${NEO_WARNING}m正在编辑\033[0m：$DY_ED_INFO"
     DY_BUT_LIST 0 0 "${DY_PU_INF[*]}"
     case "$QueRen" in
-        0|d|D)
+        0|p|P)
             echo -e "\r\e[${NEO_FORMAT}m${DY_PU_INF[0]}\e[0m\033[K"
             DY_PUSHX
             ;;
@@ -285,7 +288,7 @@ DY_PUSH(){
             ;;
         3|q|Q)
             echo -e "\r\e[${NEO_FORMAT}m${DY_PU_INF[3]}\e[0m\033[K"
-            echo -e "\033[91m手动发布博客，请使用选项:\033[0m -d "
+            echo -e "\033[91m手动发布博客，请使用选项:\033[0m -p "
             exit
             ;;
     esac
@@ -439,7 +442,8 @@ case ${1:-} in
         ;;
 esac
 #===管理博客===
-case ${1:-} in
+arg="${1:-}"; arg="${arg,,}"
+case "$arg" in
     "")
         # 默认无参数启动时自动进入私人日记模式，每年一个文档, 不支持删除
         cd ${DY_DEF_PATH}
@@ -466,26 +470,26 @@ case ${1:-} in
         git push &> /dev/null
         echo -e "${DY_DEF} 已经同步到远程仓库 ${DY_DEF_SITE} !"
         ;;
-    "-TU"|"-tu"|"--ThemeUpdate")
+    "-tu"|"--themeupdate")
         ThemeUpdate
         ;;
-    "-XL"|"-xl")
+    "-xl")
         NEO_LIST "${DY_SOURC[*]}" 1
         $DY_EDIT "$DY_SOC/$EDFILE/index.md"
         DY_PUSH "$DY_SOC/$EDFILE/index.md" "$EDFILE"
         ;;
-    "-C"|"-c"|"--config")
+    "-c"|"--config")
         $DY_EDIT  $DY_STATION_CFG
         echo "主站配置文件修改完毕，请手动执行推送任务：diary -d"
         ;;
-    "-C-Next"|"-c-next"|"--config--next")
+    "-c-next"|"--config--next")
         $DY_EDIT  $DY_NEXT_CFG
         echo "Next主题配置文件修改完毕，请手动执行推送任务：diary -d"
         ;;
     "--theme"|"--THEME")
         NEO_THEME_SET "NEO_FORMAT"
         ;;
-    "-S"|"-s")
+    "-s")
         if [[ ${DY_MODEL} == "local" ]]; then
             echo "本地模式正在运行，请直接访问 $DY_SERVE_WEB"
             exit
@@ -494,21 +498,21 @@ case ${1:-} in
             $DY_SERVE_CMD
         fi
         ;;
-    "-D"|"-d")
+    "-p"|"--push")
         DY_PUSHX
         ;;
     "--reset")
         rm -rf "$DY_PATH"/public
         DY_PUSHX
         ;;
-    "-L"|"-l"|"--list")
+    "-l"|"--list")
         NEO_LIST "${DY_FILES[*]}" 1
         DY_DEF="$DY_ART/$EDFILE"
         sed -i "s/^$DY_MOD_MATTER.*/$DY_MOD_MATTER $DY_MOD_TIME /" "$DY_DEF"
         $DY_EDIT "$DY_DEF"
         DY_PUSH  "$DY_DEF"
         ;;
-    "-R"|"-r")
+    "-d"|"--delete")
         NEO_LIST "${DY_FILES[*]}" 1
         echo -ne "\r\033[5m\033[101m\u26A0 \033[0m\033[${NEO_WARNING}m《${EDFILE%.*}》\033[0m [y] 删除 [q] 退出 $DY_TAG\033[K"; read Snum
         DY_SET_SIZE
