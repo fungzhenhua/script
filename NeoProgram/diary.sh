@@ -3,12 +3,12 @@
 # Program  : diary.sh
 # Author   : fengzhenhua
 # Email    : fengzhenhua@outlook.com
-# Date     : 2026-12-30 09:31
+# Date     : 2026-12-30 18:20
 # CopyRight: Copyright (C) 2022-2030 Zhen-Hua Feng(冯振华)
 # License  : Distributed under terms of the MIT license.
 #
 # 版本号
-DY_VERSION="V21.2"
+DY_VERSION="V21.3"
 # 检测私有函数库
 INS_Share_Fun="$HOME/.Share_Fun"
 INS_Share_Url="https://github.com/fungzhenhua/Share_Fun"
@@ -301,11 +301,11 @@ cat << EOF
 选项：
     -c --config            修改主站配置文件
     -c-next --config--next 修改主题配置文件
-    -d                     上载博客文章
+    -p                     上载博客文章
     -h --help              帮助
     -i --install           重新安装
     -l --list              列出所有文章
-    -r                     删除博客文章
+    -d                     删除博客文章
     -s                     预览博客
     --theme                选择主题
     --Setsym *             设置分隔符为: *
@@ -313,6 +313,7 @@ cat << EOF
     -u  --update           更新软件
     -xl                    修改目录后再列出
     --reset                重置博客
+    -r                     卸载程序
 EOF
 }
 #=========================配置本地服务=========================
